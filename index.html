@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập Ngữ Pháp Lớp 7 (80 Câu)</title>
+    <!-- Tải Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Tùy chỉnh font Inter */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Màu nền nhạt hơn */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 900px;
+            width: 95%;
+        }
+        .quiz-card {
+            border-radius: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .option-button {
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .option-button:hover:not(.disabled):not(.correct):not(.incorrect) {
+            transform: translateY(-2px);
+            background-color: #eef2ff; /* Màu xanh nhạt khi hover */
+            border-color: #818cf8; /* Màu tím nhạt */
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
+        }
+        .correct {
+            background-color: #059669 !important; /* Xanh lá đậm */
+            color: white !important;
+            border-color: #065f46 !important;
+        }
+        .incorrect {
+            background-color: #dc2626 !important; /* Đỏ đậm */
+            color: white !important;
+            border-color: #991b1b !important;
+        }
+        .disabled {
+            pointer-events: none;
+            opacity: 0.9;
+        }
+
+        /* Review Section Styling */
+        .review-item {
+            border-left: 5px solid;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 0.75rem;
+            background-color: #ffffff;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        .review-correct {
+            border-color: #059669;
+        }
+        .review-incorrect {
+            border-color: #dc2626;
+        }
+        .review-answer-option {
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-top: 8px;
+            font-size: 0.95rem;
+        }
+        .explanation-box {
+            background-color: #eff6ff;
+            border: 1px solid #3b82f6;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-100">
+
+<div class="container p-4 sm:p-8">
+    <div id="quiz-card" class="bg-white quiz-card p-6 sm:p-10 shadow-2xl border border-gray-200">
+        
+        <!-- Tiêu đề và Điểm số -->
+        <div class="flex justify-between items-center mb-6 border-b pb-4">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-indigo-700">ÔN TẬP NGỮ PHÁP TIẾNG ANH (80 CÂU)</h1>
+            <div id="score-display" class="text-xl font-bold text-gray-700 bg-indigo-100 px-4 py-2 rounded-full shadow-inner">
+                Điểm: <span id="current-score">0</span>/<span id="total-questions">80</span>
+            </div>
+        </div>
+
+        <!-- Khu vực hiển thị Quiz -->
+        <div id="quiz-area">
+            <div class="mb-6">
+                <p id="question-text" class="text-xl font-semibold text-gray-800 p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-500 shadow-md">
+                    Đang tải câu hỏi...
+                </p>
+            </div>
+
+            <div id="options-container" class="grid grid-cols-1 gap-4 sm:grid-cols-2 mb-6">
+            </div>
+
+            <!-- Khu vực Phản hồi, Giải thích và Nút Next -->
+            <div class="pt-4 border-t">
+                <p id="feedback" class="text-lg font-bold h-6 mb-4"></p>
+                
+                <div id="explanation-box" class="explanation-box p-4 rounded-lg hidden mb-4">
+                    <p class="font-semibold text-blue-800 mb-2">💡 Giải thích:</p>
+                    <p id="explanation-text" class="text-gray-700"></p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-between items-center">
+                    <button id="next-button" class="px-6 py-2 bg-indigo-600 text-white text-lg font-bold rounded-full hover:bg-indigo-700 transition duration-300 shadow-lg hidden" onclick="nextQuestion()">
+                        Câu tiếp theo →
+                    </button>
+                    <p id="progress-text" class="text-sm text-gray-500 mt-4 sm:mt-0">
+                        Câu hỏi: 1 / 80
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Màn hình Kết quả (Ẩn ban đầu) -->
+        <div id="results-area" class="text-center hidden p-8 bg-indigo-50 rounded-xl">
+            <h2 class="text-4xl font-extrabold text-indigo-700 mb-4">Hoàn thành bài Quiz!</h2>
+            <p class="text-2xl text-gray-700 mb-6">
+                Tổng điểm: <span id="final-score" class="font-bold text-red-600">0</span> / 80
+            </p>
+            <p id="result-message" class="text-xl text-indigo-600 font-semibold mb-6"></p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <button id="review-button" class="px-6 py-3 bg-indigo-600 text-white text-lg font-bold rounded-full hover:bg-indigo-700 transition duration-300 shadow-lg" onclick="showReview()">
+                    Xem lại lỗi sai
+                </button>
+                <button id="play-again-button" class="px-6 py-3 bg-green-600 text-white text-lg font-bold rounded-full hover:bg-green-700 transition duration-300 shadow-lg" onclick="resetQuiz()">
+                    Chơi lại
+                </button>
+            </div>
+        </div>
+
+        <!-- Màn hình Xem lại (Ẩn ban đầu) -->
+        <div id="review-area" class="hidden pt-8">
+            <h2 class="text-3xl font-extrabold text-indigo-700 mb-6 border-b pb-2">Các Câu Hỏi Đã Làm Sai</h2>
+            <button class="mb-6 px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition duration-150" onclick="hideReview()">
+                ← Quay lại Kết quả
+            </button>
+            <div id="review-list">
+                <!-- Danh sách câu hỏi sai sẽ được chèn ở đây -->
+                <p id="no-mistakes-message" class="text-xl text-gray-600 hidden">Chúc mừng! Bạn không mắc lỗi nào!</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // Dữ liệu 80 câu hỏi mới theo yêu cầu của người dùng
+    // Các đáp án (A, B, C, D) tương ứng với index 0, 1, 2, 3
+    const allQuestions = [
+        // ------------------------------------------------------------------------------------------------------
+        // 🅐 PHẦN A – NHẬN BIẾT (30 câu)
+        // ------------------------------------------------------------------------------------------------------
+        { q: "“Can” dùng để diễn tả ________.", options: ["thói quen", "khả năng", "sự sở hữu", "thời gian"], answer: 1, explanation: "Động từ khuyết thiếu 'can' dùng để diễn tả khả năng làm được điều gì đó (ability)." },
+        { q: "“She can’t swim.” nghĩa là:", options: ["Cô ấy có thể bơi.", "Cô ấy không thể bơi.", "Cô ấy sẽ bơi.", "Cô ấy đang bơi."], answer: 1, explanation: "Can't là dạng phủ định của can, nghĩa là 'không thể'." },
+        { q: "Đại từ nhân xưng cho “Tom and I” là:", options: ["They", "We", "He", "You"], answer: 1, explanation: "Khi có 'I' (tôi) và người khác, đại từ nhân xưng chung là 'We' (chúng tôi)." },
+        { q: "Tính từ sở hữu của “I” là:", options: ["mine", "my", "me", "I’s"], answer: 1, explanation: "Tính từ sở hữu đứng trước danh từ để chỉ sự sở hữu. Tính từ sở hữu của 'I' là 'my'." },
+        { q: "“She is a teacher.” → “is” là dạng của động từ:", options: ["have", "do", "to be", "can"], answer: 2, explanation: "Is, am, are là các dạng chia của động từ 'to be' ở thì hiện tại đơn." },
+        { q: "Dạng phủ định của “He is tall.” là:", options: ["He not tall.", "He doesn’t tall.", "He isn’t tall.", "He no tall."], answer: 2, explanation: "Dạng phủ định của động từ 'to be' là thêm 'not' sau 'to be': S + is/am/are + not." },
+        { q: "“Have got” nghĩa là:", options: ["có", "là", "đi", "làm"], answer: 0, explanation: "'Have got' đồng nghĩa với 'have', nghĩa là 'có' hoặc 'sở hữu'." },
+        { q: "Dạng nghi vấn của “They have got pets.” là:", options: ["Do they got pets?", "Have they got pets?", "Are they got pets?", "Did they got pets?"], answer: 1, explanation: "Dạng nghi vấn của 'have got' là đảo 'have' lên đầu: Have/Has + S + got + N?" },
+        { q: "“Mary’s cat” nghĩa là:", options: ["con mèo của Mary", "Mary là con mèo", "Mary có một con mèo", "Mary thích mèo"], answer: 0, explanation: "Sở hữu cách ('s) dùng để chỉ sự sở hữu: Noun's + Noun." },
+        { q: "“The colour of the pen” = “______ colour.”", options: ["Pen’s", "Pen", "Pens’", "The pen’s"], answer: 3, explanation: "Nếu vật sở hữu là vật vô tri (pen), thường dùng cấu trúc 'of' hoặc sở hữu cách 's." },
+        
+        { q: "Dùng “a” trước danh từ bắt đầu bằng:", options: ["nguyên âm", "phụ âm", "số nhiều", "danh từ riêng"], answer: 1, explanation: "Mạo từ 'a' dùng trước danh từ số ít đếm được, bắt đầu bằng một phụ âm." },
+        { q: "“An apple” đúng vì “apple” bắt đầu bằng:", options: ["phụ âm", "nguyên âm", "số nhiều", "tính từ"], answer: 1, explanation: "Mạo từ 'an' dùng trước danh từ số ít đếm được, bắt đầu bằng một nguyên âm (u, e, o, a, i)." },
+        { q: "“This” dùng cho:", options: ["vật xa, số nhiều", "vật gần, số ít", "vật xa, số ít", "vật gần, số nhiều"], answer: 1, explanation: "'This' (cái này) là đại từ chỉ định dùng cho vật gần, số ít." },
+        { q: "“Those” chỉ:", options: ["vật gần, số ít", "vật xa, số nhiều", "vật gần, số nhiều", "vật xa, số ít"], answer: 1, explanation: "'Those' (những cái kia) là đại từ chỉ định dùng cho vật xa, số nhiều." },
+        { q: "“There is” dùng với:", options: ["danh từ số nhiều", "danh từ số ít", "danh từ không đếm được", "cả B và C"], answer: 3, explanation: "'There is' dùng với danh từ số ít đếm được (a pen) và danh từ không đếm được (some water)." },
+        { q: "“There are two chairs.” → “are” chỉ:", options: ["số ít", "số nhiều", "phủ định", "nghi vấn"], answer: 1, explanation: "'There are' dùng với danh từ số nhiều (two chairs)." },
+        { q: "“in front of” nghĩa là:", options: ["phía trước", "phía sau", "bên cạnh", "đối diện"], answer: 0, explanation: "'in front of' là giới từ chỉ vị trí, nghĩa là 'ở phía trước'." },
+        { q: "“under” nghĩa là:", options: ["bên cạnh", "phía trên", "phía dưới", "đối diện"], answer: 2, explanation: "'under' là giới từ chỉ vị trí, nghĩa là 'ở phía dưới' hoặc 'bên dưới'." },
+        { q: "“He gets up at 6 o’clock.” ở thì:", options: ["hiện tại tiếp diễn", "hiện tại đơn", "quá khứ", "tương lai"], answer: 1, explanation: "Động từ 'gets' (V-s/es) và diễn tả thói quen/hành động lặp lại (at 6 o'clock) → Hiện tại đơn." },
+        { q: "“She plays tennis every Sunday.” → “every Sunday” là:", options: ["trạng từ chỉ tần suất", "cụm từ chỉ thời gian", "động từ chính", "giới từ"], answer: 1, explanation: "'Every Sunday' là cụm từ chỉ thời gian lặp lại, dấu hiệu của thì Hiện tại đơn." },
+        
+        { q: "“always” nghĩa là:", options: ["thỉnh thoảng", "không bao giờ", "luôn luôn", "hiếm khi"], answer: 2, explanation: "'Always' là trạng từ tần suất, nghĩa là 'luôn luôn' (100%)." },
+        { q: "“usually” nghĩa là:", options: ["thường xuyên", "luôn luôn", "không bao giờ", "hiếm khi"], answer: 0, explanation: "'Usually' là trạng từ tần suất, nghĩa là 'thường xuyên' (khoảng 80-90%)." },
+        { q: "“at night” → “at” dùng cho:", options: ["tháng", "buổi", "giờ", "mùa"], answer: 2, explanation: "'At' dùng cho giờ giấc cụ thể (at 7 o'clock), và một số cụm cố định như 'at night', 'at noon', 'at weekend'." },
+        { q: "“on Monday” → “on” dùng cho:", options: ["ngày cụ thể", "tháng", "giờ", "mùa"], answer: 0, explanation: "'On' dùng trước ngày trong tuần (Monday, Tuesday...) hoặc ngày cụ thể (on October 20th)." },
+        { q: "“in the morning” → “in” dùng cho:", options: ["giờ", "ngày", "buổi", "dịp lễ"], answer: 2, explanation: "'In' dùng cho các buổi trong ngày (in the morning/afternoon/evening), tháng, năm, mùa." },
+        { q: "“First, then, next, after that” là:", options: ["động từ", "danh từ", "từ nối", "đại từ"], answer: 2, explanation: "Đây là các từ nối (sequence words) dùng để liệt kê các bước hoặc sự kiện theo thứ tự." },
+        { q: "“What” dùng để hỏi:", options: ["địa điểm", "vật hoặc hành động", "thời gian", "số lượng"], answer: 1, explanation: "'What' (cái gì) dùng để hỏi về sự vật, sự việc, hoặc hành động." },
+        { q: "“Where” hỏi về:", options: ["người", "thời gian", "nơi chốn", "lý do"], answer: 2, explanation: "'Where' (ở đâu) dùng để hỏi về địa điểm, nơi chốn." },
+        { q: "“Who” hỏi về:", options: ["vật", "người", "nơi chốn", "thời gian"], answer: 1, explanation: "'Who' (ai) dùng để hỏi về người." },
+        { q: "“How old are you?” nghĩa là:", options: ["Bạn khỏe không?", "Bạn sống ở đâu?", "Bạn bao nhiêu tuổi?", "Bạn đang làm gì?"], answer: 2, explanation: "'How old...?' dùng để hỏi về tuổi tác." },
+
+        // ------------------------------------------------------------------------------------------------------
+        // 🅑 PHẦN B – THÔNG HIỂU (30 câu)
+        // ------------------------------------------------------------------------------------------------------
+        { q: "Chọn câu đúng ngữ pháp:", options: ["He cans swim.", "He can swims.", "He can swim.", "He can to swim."], answer: 2, explanation: "Sau động từ khiếm khuyết 'can' (hoặc can't), động từ chính phải ở dạng nguyên mẫu không 'to' (V-infinitive)." },
+        { q: "Chọn câu phủ định đúng:", options: ["She don’t play.", "She doesn’t plays.", "She doesn’t play.", "She not plays."], answer: 2, explanation: "Hiện tại đơn, chủ ngữ ngôi thứ 3 số ít (She) dùng trợ động từ phủ định 'doesn't', và động từ chính ở dạng nguyên mẫu (play)." },
+        { q: "“We’re students.” → dạng đầy đủ là:", options: ["We is students.", "We are students.", "We be students.", "We am students."], answer: 1, explanation: "We + are (We're)." },
+        { q: "“My parents’ bedroom” có nghĩa là:", options: ["phòng ngủ của bố mẹ tôi", "bố mẹ tôi trong phòng ngủ", "có phòng ngủ của tôi", "phòng ngủ là bố mẹ tôi"], answer: 0, explanation: "'Parents' là danh từ số nhiều, sở hữu cách 'parents'' nghĩa là 'của bố mẹ'." },
+        { q: "“There aren’t any apples.” → loại câu:", options: ["khẳng định", "phủ định", "nghi vấn", "mệnh lệnh"], answer: 1, explanation: "Có 'aren't' (are not) và 'any' → câu phủ định." },
+        { q: "Chọn mạo từ đúng: “He’s got ___ orange.”", options: ["a", "an", "some", "the"], answer: 1, explanation: "'Orange' là danh từ số ít đếm được, bắt đầu bằng nguyên âm 'o' → dùng 'an'." },
+        { q: "“This book is mine.” → “mine” là:", options: ["đại từ nhân xưng", "tính từ sở hữu", "đại từ sở hữu", "danh từ"], answer: 2, explanation: "'Mine' là đại từ sở hữu, thay thế cho 'my book'." },
+        { q: "“There are some chairs.” → “some” dùng trong câu:", options: ["phủ định", "nghi vấn", "khẳng định", "cảm thán"], answer: 2, explanation: "'Some' (một vài, một chút) thường dùng trong câu khẳng định, đi với danh từ đếm được số nhiều hoặc không đếm được." },
+        { q: "“Any” thường dùng trong câu:", options: ["khẳng định", "nghi vấn và phủ định", "chỉ mệnh lệnh", "cảm thán"], answer: 1, explanation: "'Any' (bất kỳ) dùng trong câu phủ định và câu hỏi." },
+        { q: "Chọn câu đúng:", options: ["There is two books.", "There are a book.", "There are two books.", "There is books."], answer: 2, explanation: "Vì 'two books' là số nhiều, phải dùng 'There are'." },
+        
+        { q: "“He doesn’t like dogs.” → trợ động từ ở thì:", options: ["hiện tại đơn", "hiện tại tiếp diễn", "quá khứ", "tương lai"], answer: 0, explanation: "Trợ động từ 'doesn't' (do not/does not) là đặc trưng của thì Hiện tại đơn." },
+        { q: "“He always goes to school by bus.” → vị trí của trạng từ “always”:", options: ["đầu câu", "giữa chủ ngữ và động từ", "cuối câu", "sau động từ “to be”"], answer: 1, explanation: "Trạng từ tần suất (always, usually...) đứng trước động từ thường (goes) và sau động từ to be (is, am, are)." },
+        { q: "“in front of the cinema” → “of” nối với:", options: ["danh từ sau", "danh từ trước", "cả hai", "tính từ"], answer: 0, explanation: "Cụm giới từ cố định 'in front of' (trước) + danh từ (the cinema)." },
+        { q: "“He lives ___ London.”", options: ["in", "on", "at", "from"], answer: 0, explanation: "'In' dùng cho các thành phố lớn, quốc gia." },
+        { q: "“The chair is next to the table.” nghĩa là:", options: ["Cái ghế ở sau bàn.", "Cái ghế ở trước bàn.", "Cái ghế bên cạnh bàn.", "Cái ghế đối diện bàn."], answer: 2, explanation: "'Next to' là giới từ chỉ vị trí, nghĩa là 'bên cạnh'." },
+        { q: "“on Le Loi Street” đúng vì “on” dùng cho:", options: ["đường phố", "thành phố", "quốc gia", "phương tiện cá nhân"], answer: 0, explanation: "'On' dùng trước tên đường, phố." },
+        { q: "Chọn từ đồng nghĩa với “cosy”:", options: ["noisy", "comfortable", "dirty", "boring"], answer: 1, explanation: "'Cosy' (ấm cúng) đồng nghĩa với 'comfortable' (thoải mái)." },
+        { q: "“brush teeth” thuộc loại:", options: ["danh từ", "cụm động từ", "giới từ", "tính từ"], answer: 1, explanation: "Đây là một cụm động từ (Động từ + Danh từ) chỉ một hành động (đánh răng)." },
+        { q: "“take a shower” nghĩa là:", options: ["đi ngủ", "đánh răng", "tắm", "ăn sáng"], answer: 2, explanation: "'Take a shower' nghĩa là 'tắm vòi sen' (hành động trong thói quen hàng ngày)." },
+        { q: "“after that” có thể thay bằng:", options: ["then", "why", "before", "but"], answer: 0, explanation: "'After that' (sau đó) và 'then' (sau đó) là các từ nối thứ tự có nghĩa tương đương." },
+        
+        { q: "“She’s got a cat.” → dạng phủ định là:", options: ["She hasn’t got a cat.", "She doesn’t has got a cat.", "She not got a cat.", "She haven’t got cat."], answer: 0, explanation: "Phủ định của 'has got' là 'hasn't got'." },
+        { q: "“Have you got a pen?” → trả lời đúng:", options: ["Yes, I do.", "Yes, I am.", "Yes, I have.", "Yes, I can."], answer: 2, explanation: "Câu hỏi dùng 'Have got' thì trả lời phải dùng 'have'." },
+        { q: "“Does she go to school on Sundays?” → trả lời phủ định đúng:", options: ["No, she doesn’t.", "No, she isn’t.", "No, she don’t.", "No, she not."], answer: 0, explanation: "Câu hỏi dùng trợ động từ 'Does' thì trả lời phải dùng 'doesn't'." },
+        { q: "“Whose bag is this?” → “It’s Mai’s.” từ “Mai’s” thể hiện:", options: ["số nhiều", "sở hữu", "vị trí", "nghề nghiệp"], answer: 1, explanation: "Sở hữu cách ('s) chỉ sự sở hữu (của Mai)." },
+        { q: "“Open your book.” là câu:", options: ["hỏi", "mệnh lệnh khẳng định", "phủ định", "đề nghị"], answer: 1, explanation: "Bắt đầu bằng động từ nguyên mẫu, không có chủ ngữ → câu mệnh lệnh khẳng định." },
+        { q: "“Don’t talk!” → dạng câu:", options: ["phủ định mệnh lệnh", "nghi vấn", "khẳng định", "đề nghị"], answer: 0, explanation: "Bắt đầu bằng 'Don't + V-infinitive' → câu mệnh lệnh phủ định." },
+        { q: "“He’s in the kitchen.” → giới từ “in” chỉ:", options: ["vị trí bên ngoài", "vị trí bên trong", "đối diện", "hướng"], answer: 1, explanation: "'In' chỉ vị trí bên trong một không gian (trong bếp)." },
+        { q: "“The sofa is opposite the table.” → “opposite” nghĩa là:", options: ["bên cạnh", "đối diện", "phía dưới", "ở trên"], answer: 1, explanation: "'Opposite' là giới từ chỉ vị trí, nghĩa là 'đối diện'." },
+        { q: "“She works every day.” → động từ “works” chia theo:", options: ["ngôi thứ 1", "ngôi thứ 2", "ngôi thứ 3 số ít", "số nhiều"], answer: 2, explanation: "Chủ ngữ 'She' là ngôi thứ 3 số ít, động từ phải thêm -s/es ở thì Hiện tại đơn." },
+        { q: "“He never eats breakfast.” → tần suất “never” =", options: ["0%", "25%", "50%", "100%"], answer: 0, explanation: "'Never' là trạng từ tần suất thấp nhất, nghĩa là 'không bao giờ' (0%)." },
+
+        // ------------------------------------------------------------------------------------------------------
+        // 🅒 PHẦN C – VẬN DỤNG (20 câu)
+        // ------------------------------------------------------------------------------------------------------
+        { q: "Chọn câu có nghĩa “Tôi có một con mèo nhưng không có chó.”", options: ["I have got a cat but no dog.", "I have a cat but not dog.", "I’ve got a cat but I haven’t got a dog.", "I has cat but hasn’t dog."], answer: 2, explanation: "Cấu trúc 'have got' hoàn chỉnh cho câu khẳng định và phủ định. (A) thiếu mạo từ 'a' trước 'dog'." },
+        { q: "“Bạn có thể giúp tôi không?” → câu đúng là:", options: ["Can you to help me?", "Can you help me?", "Do you can help me?", "You can help me?"], answer: 1, explanation: "Câu hỏi với 'can': Can + S + V-infinitive (không 'to')." },
+        { q: "“Những chiếc giày kia của ai vậy?”", options: ["Whose shoes are those?", "Who’s shoes are those?", "Who shoes are those?", "Whose shoes is those?"], answer: 0, explanation: "Hỏi về sở hữu dùng 'Whose', 'shoes' là danh từ số nhiều nên dùng 'are' và 'those'." },
+        { q: "“Có cái tủ lạnh trong bếp không?”", options: ["Is there a fridge in the kitchen?", "Are there a fridge in the kitchen?", "Have there a fridge in the kitchen?", "Do there a fridge in the kitchen?"], answer: 0, explanation: "Fridge là danh từ số ít, dùng 'Is there a...?'" },
+        { q: "“Họ không có bất kỳ quyển sách nào.”", options: ["They haven’t any books.", "They don’t have got books.", "They haven’t got any books.", "They hasn’t got books."], answer: 2, explanation: "Cấu trúc phủ định chuẩn của 'have got' là 'haven't got', đi kèm với 'any' cho danh từ số nhiều." },
+        { q: "“Tom thường đi ngủ lúc 10 giờ tối.”", options: ["Tom go to bed at ten.", "Tom goes to bed at ten o’clock.", "Tom to go bed at ten.", "Tom going to bed ten."], answer: 1, explanation: "Thì Hiện tại đơn, chủ ngữ Tom (ngôi 3 số ít) → 'goes'." },
+        { q: "“Cô ấy thường không ăn sáng.”", options: ["She doesn’t usually have breakfast.", "She don’t usually has breakfast.", "She isn’t usually have breakfast.", "She hasn’t breakfast."], answer: 0, explanation: "Hiện tại đơn phủ định: S + doesn't + Adv (usually) + V-infinitive (have)." },
+        { q: "“There is a big garden in front of the house.” → câu tương đương:", options: ["A big garden is behind the house.", "The house has a big garden in front.", "There aren’t any gardens in front.", "The big garden is near the park."], answer: 1, explanation: "Nếu vườn ở trước nhà, thì ngôi nhà 'có' một cái vườn ở phía trước. (B) thể hiện ý nghĩa tương đương." },
+        { q: "“Mary’s bag is red, but Helen’s is blue.” → từ “Helen’s” thay thế cho:", options: ["Helen’s cat", "Helen’s house", "Helen’s bag", "Helen’s friend"], answer: 2, explanation: "Đây là đại từ sở hữu viết tắt của 'Helen's bag', tránh lặp lại danh từ đã nhắc đến trước đó (bag)." },
+        { q: "“My room is small but cosy.” → “cosy” gần nghĩa với:", options: ["beautiful", "comfortable", "expensive", "big"], answer: 1, explanation: "'Cosy' (ấm cúng, dễ chịu) có nghĩa gần nhất với 'comfortable' (thoải mái)." },
+        
+        { q: "“He rarely watches TV.” nghĩa là:", options: ["Anh ấy không bao giờ xem TV.", "Anh ấy thường xem TV.", "Anh ấy hiếm khi xem TV.", "Anh ấy luôn xem TV."], answer: 2, explanation: "'Rarely' là trạng từ tần suất, nghĩa là 'hiếm khi' (khoảng 10%)." },
+        { q: "“Let’s meet behind the school.” → nghĩa là:", options: ["Gặp nhau trong trường.", "Gặp nhau trước trường.", "Gặp nhau sau trường.", "Gặp nhau cạnh trường."], answer: 2, explanation: "'Behind' là giới từ chỉ vị trí, nghĩa là 'phía sau'." },
+        { q: "“What time do you get up?” → Câu trả lời đúng:", options: ["I get up at seven o’clock.", "I get up in the morning.", "I get up every day.", "I get up to school."], answer: 0, explanation: "'What time' hỏi về giờ giấc cụ thể, câu trả lời phải có 'at + giờ'." },
+        { q: "“He is taller than me.” → cấu trúc này thuộc loại:", options: ["so sánh bằng", "so sánh hơn", "so sánh kém", "so sánh nhất"], answer: 1, explanation: "Cấu trúc 'Adj-er + than' là so sánh hơn." },
+        { q: "“The picture is above the bed.” → nghĩa là:", options: ["Bức tranh ở trên giường.", "Bức tranh dưới giường.", "Bức tranh trong giường.", "Bức tranh trước giường."], answer: 0, explanation: "'Above' là giới từ chỉ vị trí 'ở phía trên', không chạm vào bề mặt." },
+        { q: "“Why does he get up early?” → “because” thường dùng để trả lời cho:", options: ["How", "When", "Why", "What"], answer: 2, explanation: "'Because' (bởi vì) dùng để đưa ra lý do, trả lời cho câu hỏi 'Why' (tại sao)." },
+        { q: "“There’s an armchair next to the table.” → vị trí của armchair là:", options: ["trước bàn", "sau bàn", "bên cạnh bàn", "trong bàn"], answer: 2, explanation: "'Next to' nghĩa là 'bên cạnh'." },
+        { q: "“She never goes to school late.” → nghĩa là:", options: ["Cô ấy thường đến muộn.", "Cô ấy không bao giờ đi học muộn.", "Cô ấy luôn đi học muộn.", "Cô ấy đôi khi đến muộn."], answer: 1, explanation: "'Never' (không bao giờ) + V-thường (goes) → Cô ấy không bao giờ đi học muộn." },
+        { q: "“Are there any posters on the wall?” → câu trả lời đúng:", options: ["Yes, there are.", "No, there is.", "Yes, there isn’t.", "No"], answer: 0, explanation: "Câu hỏi 'Are there...?' (số nhiều) trả lời khẳng định phải là 'Yes, there are.'" },
+        { q: "“What’s your house like?” → câu trả lời phù hợp nhất:", options: ["It’s big and modern.", "It’s near the park.", "It’s on Sunday.", "It’s my parents’."], answer: 0, explanation: "'What...like?' hỏi về tính chất, đặc điểm (ngôi nhà như thế nào), câu trả lời phải là mô tả (big and modern)." }
+    ];
+
+    let questions; // Mảng câu hỏi đã xáo trộn
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let userAnswers = []; // Lưu trữ câu trả lời của người dùng: [{qIndex: 0, selected: 1, correct: 2, isCorrect: false, explanation: ""}, ...]
+
+    const TOTAL_QUESTIONS = allQuestions.length;
+
+    // Element references
+    const questionTextEl = document.getElementById('question-text');
+    const optionsContainerEl = document.getElementById('options-container');
+    const progressTextEl = document.getElementById('progress-text');
+    const scoreDisplayEl = document.getElementById('score-display');
+    const totalQuestionsEl = document.getElementById('total-questions');
+    const currentScoreEl = document.getElementById('current-score');
+    const feedbackEl = document.getElementById('feedback');
+    const quizAreaEl = document.getElementById('quiz-area');
+    const resultsAreaEl = document.getElementById('results-area');
+    const reviewAreaEl = document.getElementById('review-area');
+    const reviewListEl = document.getElementById('review-list');
+    const noMistakesMessageEl = document.getElementById('no-mistakes-message');
+    const explanationBoxEl = document.getElementById('explanation-box'); // Hộp giải thích
+    const explanationTextEl = document.getElementById('explanation-text'); // Nội dung giải thích
+    const nextButtonEl = document.getElementById('next-button'); // Nút Next
+    const finalScoreEl = document.getElementById('final-score'); // Điểm cuối cùng
+
+    // Hàm xáo trộn mảng (Fisher-Yates)
+    function shuffleArray(array) {
+        let arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // Khởi tạo/Khởi động lại trò chơi
+    function resetQuiz() {
+        // Xáo trộn toàn bộ câu hỏi và gán cho biến `questions`
+        questions = shuffleArray(allQuestions); 
+        
+        currentQuestionIndex = 0;
+        score = 0;
+        userAnswers = [];
+
+        quizAreaEl.classList.remove('hidden');
+        resultsAreaEl.classList.add('hidden');
+        reviewAreaEl.classList.add('hidden');
+        
+        explanationBoxEl.classList.add('hidden'); // Ẩn giải thích
+        nextButtonEl.classList.add('hidden'); // Ẩn nút next
+        feedbackEl.textContent = '';
+        currentScoreEl.textContent = score;
+        totalQuestionsEl.textContent = TOTAL_QUESTIONS;
+
+        loadQuestion();
+    }
+
+    // Tải câu hỏi hiện tại
+    function loadQuestion() {
+        if (currentQuestionIndex >= TOTAL_QUESTIONS) {
+            showResults();
+            return;
+        }
+
+        const currentQ = questions[currentQuestionIndex];
+        
+        // Cập nhật tiến trình
+        progressTextEl.textContent = `Câu hỏi: ${currentQuestionIndex + 1} / ${TOTAL_QUESTIONS}`;
+
+        // Cập nhật nội dung câu hỏi
+        questionTextEl.textContent = `Câu ${currentQuestionIndex + 1}: ${currentQ.q}`;
+        
+        // Xóa các lựa chọn cũ
+        optionsContainerEl.innerHTML = '';
+        
+        // Ẩn giải thích và nút next cho câu hỏi mới
+        explanationBoxEl.classList.add('hidden'); 
+        nextButtonEl.classList.add('hidden');
+        feedbackEl.textContent = '';
+        
+        // Tạo các nút lựa chọn
+        currentQ.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            const optionLabel = String.fromCharCode(65 + index); // A, B, C, D
+            button.className = 'option-button text-gray-800 bg-white p-4 rounded-xl text-left font-semibold transition duration-150 border-gray-300';
+            button.textContent = `${optionLabel}. ${option}`;
+            button.onclick = () => checkAnswer(index, button, currentQ);
+            optionsContainerEl.appendChild(button);
+        });
+    }
+
+    // Chuyển sang câu hỏi tiếp theo
+    function nextQuestion() {
+        currentQuestionIndex++;
+        loadQuestion();
+    }
+
+    // Kiểm tra câu trả lời
+    function checkAnswer(selectedIndex, selectedButton, questionData) {
+        const correctIndex = questionData.answer;
+        const isCorrect = selectedIndex === correctIndex;
+        const optionButtons = optionsContainerEl.querySelectorAll('.option-button');
+
+        // Lưu câu trả lời của người dùng
+        userAnswers.push({
+            q: questionData.q,
+            options: questionData.options,
+            selected: selectedIndex,
+            correct: correctIndex,
+            isCorrect: isCorrect,
+            explanation: questionData.explanation || 'Không có giải thích chi tiết.'
+        });
+
+        // Vô hiệu hóa tất cả các nút
+        optionButtons.forEach(btn => btn.classList.add('disabled'));
+
+        // Đánh dấu câu trả lời đúng và sai
+        optionButtons[correctIndex].classList.add('correct');
+        if (!isCorrect) {
+            selectedButton.classList.add('incorrect');
+            feedbackEl.className = 'text-lg font-bold text-red-600';
+            feedbackEl.textContent = 'Sai rồi. Hãy xem giải thích và học hỏi nhé! 😔';
+            
+            // Hiển thị giải thích và nút Next ngay lập tức
+            explanationTextEl.textContent = questionData.explanation;
+            explanationBoxEl.classList.remove('hidden');
+            nextButtonEl.classList.remove('hidden');
+
+        } else {
+            score++;
+            currentScoreEl.textContent = score;
+            feedbackEl.className = 'text-lg font-bold text-green-600';
+            feedbackEl.textContent = 'Chính xác! 🎉';
+            
+            // Nếu đúng, chỉ cần chuyển câu sau 1 giây
+            setTimeout(() => {
+                feedbackEl.textContent = '';
+                nextQuestion();
+            }, 1000);
+        }
+    }
+
+    // Hiển thị kết quả cuối cùng
+    function showResults() {
+        quizAreaEl.classList.add('hidden');
+        resultsAreaEl.classList.remove('hidden');
+        reviewAreaEl.classList.add('hidden'); // Đảm bảo review ẩn
+        
+        finalScoreEl.textContent = `${score}`;
+
+        let message = '';
+        const percentage = (score / TOTAL_QUESTIONS) * 100;
+        
+        if (percentage === 100) {
+            message = "Xuất sắc! Bạn đã đạt điểm tuyệt đối! 🥇 Kiến thức nền tảng rất vững chắc!";
+        } else if (percentage >= 80) {
+            message = "Tuyệt vời! Bạn có kiến thức rất vững chắc! 👍 Tiếp tục phát huy nhé!";
+        } else if (percentage >= 50) {
+            message = "Khá tốt. Cần ôn luyện thêm ở các câu vận dụng (Phần C) để đạt điểm cao hơn nhé! 😉";
+        } else {
+            message = "Bạn cần ôn tập lại kiến thức cơ bản (Phần A, B) để củng cố nền tảng! 💪";
+        }
+
+        document.getElementById('result-message').textContent = message;
+        
+        // Hiển thị nút xem lại chỉ khi có lỗi sai
+        if (score < TOTAL_QUESTIONS) {
+            document.getElementById('review-button').classList.remove('hidden');
+        } else {
+            document.getElementById('review-button').classList.add('hidden');
+        }
+    }
+
+    // Hiển thị màn hình xem lại lỗi sai
+    function showReview() {
+        resultsAreaEl.classList.add('hidden');
+        quizAreaEl.classList.add('hidden');
+        reviewAreaEl.classList.remove('hidden');
+        reviewListEl.innerHTML = '';
+        
+        const incorrectAnswers = userAnswers.filter(a => !a.isCorrect);
+
+        if (incorrectAnswers.length === 0) {
+            noMistakesMessageEl.classList.remove('hidden');
+            reviewListEl.classList.add('hidden');
+            return;
+        }
+
+        noMistakesMessageEl.classList.add('hidden');
+        reviewListEl.classList.remove('hidden');
+
+        incorrectAnswers.forEach((item, index) => {
+            const reviewItem = document.createElement('div');
+            reviewItem.className = 'review-item review-incorrect shadow-md';
+            
+            // Tìm index câu hỏi gốc (dựa trên vị trí trong userAnswers)
+            const originalIndex = userAnswers.indexOf(item);
+            
+            // Tiêu đề câu hỏi
+            let reviewHTML = `<p class="text-lg font-bold text-gray-800 mb-3">Câu ${originalIndex + 1}: ${item.q}</p>`;
+
+            // Danh sách lựa chọn
+            item.options.forEach((option, optIndex) => {
+                const optionLabel = String.fromCharCode(65 + optIndex);
+                let optionClass = 'text-gray-700';
+                
+                if (optIndex === item.correct) {
+                    optionClass = 'bg-green-100 text-green-700 font-bold border border-green-500';
+                } else if (optIndex === item.selected) {
+                    optionClass = 'bg-red-100 text-red-700 font-bold border border-red-500';
+                }
+
+                reviewHTML += `<div class="review-answer-option ${optionClass}">${optionLabel}. ${option}</div>`;
+            });
+
+            // Giải thích
+            reviewHTML += `<div class="mt-4 p-3 bg-white border border-gray-300 rounded-lg text-sm">
+                                <span class="font-semibold text-indigo-600">Giải thích chi tiết:</span> ${item.explanation}
+                            </div>`;
+
+            reviewItem.innerHTML = reviewHTML;
+            reviewListEl.appendChild(reviewItem);
+        });
+    }
+
+    // Ẩn màn hình xem lại
+    function hideReview() {
+        resultsAreaEl.classList.remove('hidden');
+        reviewAreaEl.classList.add('hidden');
+    }
+
+    // Bắt đầu trò chơi khi trang tải xong
+    window.onload = resetQuiz;
+
+</script>
+
+</body>
+</html>
